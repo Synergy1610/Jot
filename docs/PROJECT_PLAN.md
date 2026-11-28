@@ -88,7 +88,7 @@ Install `rust`, `libxdo`, `patchelf`; repair pnpm under the active Node (corepac
 *Accept:* `cargo --version` and `pnpm --version` succeed; `pnpm tauri dev` opens a window; base structure is in place.
 
 **T-002 — Window behaviour** *(M, T-001)*
-480×320, top-right of the focused monitor with a 24px gap, always-on-top request, skip-taskbar, no focus stealing on creation, Escape hides the window without modifying text.
+480×320, top-right of the focused monitor with a 28px gap, always-on-top request, skip-taskbar, no focus stealing on creation, Escape hides the window without modifying text.
 *Accept:* geometry correct on the focused monitor; pad floats above other windows; Escape hides it; the real Hyprland always-on-top behaviour is recorded; if the app API is ignored, a verified window-rule snippet for Hyprland 0.56 becomes the documented path.
 
 **T-003 — CLI and single instance** *(M, T-002)*

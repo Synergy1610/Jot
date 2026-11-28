@@ -182,8 +182,11 @@ void Placement::finished(int exitCode, QProcess::ExitStatus status) {
     const QRect area = screen->geometry();
     // Hyprland's size includes client decorations and can exceed Qt's
     // content size. Do not resize a fixed-size Wayland surface.
-    const int x = area.x() + qMax(0, area.width() - compositorSize.width() - 24);
-    const int y = area.y() + 24;
+    // Omarchy's top bar reserves 26 logical px on both monitors. Sit just
+    // under it (2px of air) and use the same amount on the right.
+    const int gap = 28;
+    const int x = area.x() + qMax(0, area.width() - compositorSize.width() - gap);
+    const int y = area.y() + gap;
     // The only selector is the current process PID, never the installed Jot class.
     // Focus follows the pointer in the target desktop. Moving the cursor into
     // the pad is what makes focus stick; a focus dispatch alone is overridden
