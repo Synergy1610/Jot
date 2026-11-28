@@ -40,7 +40,7 @@ Single user (the project owner). No public signup, no sharing, no collaborators.
 1. A global hotkey (default **Super+J**) invokes `jot toggle`. On Linux the binding is registered in the Hyprland config, not inside the app.
 2. `jot toggle` shows the pad if hidden and hides it if visible. The app is single-instance; a second invocation toggles the existing instance and never spawns a second process.
 3. **Escape** hides the pad. Escape never modifies text.
-4. When shown, the pad appears at the **top-right of the focused monitor with a **28px gap****, approximately **480×320**, focused, with the cursor at the end of the text and ready to type.
+4. When shown, the pad appears at the **top-right of the focused monitor, 28px below the bar and 12px from the right edge**, approximately **480×320**, focused, with the cursor at the end of the text and ready to type.
 5. While visible the pad is **always on top** and does not demand attention or steal focus from other applications.
 6. When hidden, the pad is entirely gone from screen. A tray icon remains, and the hotkey is the only way to bring it back.
 7. Tray menu: **Show**, **Settings**, **Quit**.
