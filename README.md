@@ -1,8 +1,25 @@
+<div align="center">
+
 # Jot
 
-A scratchpad I can summon with one keystroke, type into, and dismiss with another.
+**A one-keystroke scratchpad. Open it, type, hide it.**
+
+`Linux desktop` · `Android` · `V3 final`
+
+</div>
+
+---
 
 > **V3 is final.** I shipped it and I'm done with it. I cancelled the Windows build — I only needed this on my Linux machine and my phone.
+
+## Screenshots
+
+| On my Linux desktop | On my phone |
+|:---:|:---:|
+| <img src="docs/screenshots/linux-desktop.png" width="430" alt="Jot on Linux desktop"> | <img src="docs/screenshots/android.png" width="215" alt="Jot on Android"> |
+| The pad floats under the top bar, top-right of the focused monitor. | The same pad, with the explicit sync bar at the bottom. |
+
+---
 
 ## What I built
 
@@ -22,7 +39,7 @@ I summon the pad with `Super + W`. In `~/.config/hypr/bindings.lua` I have:
 o.bind("SUPER + W", "Jot scratchpad", "jot toggle")
 ```
 
-Then I run `hyprctl reload config-only`. The pad floats at the top-right of whichever monitor has focus. Hyprland ignores the usual always-on-top request, so I register a window rule that floats the window and raises it whenever I summon it. Another window can still cover it until I summon it again — that's a Hyprland/Wayland limitation I worked around, not a bug in Jot.
+Then I run `hyprctl reload config-only`. The pad floats at the top-right of whichever monitor has focus — 28px below the bar and 12px in from the right edge. Hyprland ignores the usual always-on-top request, so I register a window rule that floats the window and raises it whenever I summon it. Another window can still cover it until I summon it again — that's a Hyprland/Wayland limitation I worked around, not a bug in Jot.
 
 I control the app from the command line too:
 
@@ -65,7 +82,7 @@ The phone saves my notes to a plain text file with atomic writes, so I never los
 native/core/      Rust core shared with the desktop app
 native/desktop/   Qt 6 / QML desktop app
 native/android/   Kotlin / Compose phone app
-docs/             The design spec and task history I worked from
+docs/             Screenshots, design spec and task history
 packaging/        The Arch package files
 ```
 
