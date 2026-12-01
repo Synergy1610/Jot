@@ -17,7 +17,11 @@
 | On my Linux desktop | On my phone |
 |:---:|:---:|
 | <img src="docs/screenshots/linux-desktop.png" width="430" alt="Jot on Linux desktop"> | <img src="docs/screenshots/android.png" width="215" alt="Jot on Android"> |
-| The pad floats under the top bar, top-right of the focused monitor. | The same pad, with the explicit sync bar at the bottom. |
+| The pad floats under the bar, top-right of the monitor. | The same pad, with the explicit sync bar at the bottom. |
+
+And how it actually looks on my desktop — here it is summoned on workspace 3, over whatever else I have open:
+
+<img src="docs/screenshots/linux-desktop-full.png" width="900" alt="Jot summoned on workspace 3, full screen">
 
 ---
 
