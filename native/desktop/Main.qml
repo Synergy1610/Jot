@@ -99,6 +99,7 @@ ApplicationWindow {
             command = visible ? "hide" : "show"
         if (command === "show") {
             show()
+            backend.noteWindowShown()
             raise()
             requestActivate()
             editor.cursorPosition = editor.length
@@ -570,7 +571,7 @@ ApplicationWindow {
                         objectName: "settingsBody"
                         Layout.fillWidth: true
                         text: backend.cloudSignedIn
-                            ? qsTr("Signed in as %1. Notes are backed up when you minimise or close Jot.")
+                            ? qsTr("Signed in as %1. Notes are backed up when you open, minimise or close Jot.")
                                 .arg(backend.cloudAccount)
                             : qsTr("Signed out — notes stay on this machine until you sign in.")
                         color: "#FAFCFB"

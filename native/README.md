@@ -154,15 +154,16 @@ cloud activity. The help page has a back button, and the device icon stays in
 the accent colour while saving — the spinner alone shows local activity.
 
 Cloud work runs on a dedicated worker thread with a 10s network timeout.
-Syncing is event-driven and deliberately sparse: opening Jot only restores the
-saved session, and typing only autosaves locally. The cloud is contacted when
-Jot is hidden (Super+W) and when it quits, so a backup can never race the last
-word of a sentence. Hiding flushes local notes and hides the window immediately,
-then syncs in the background while hidden. Quitting flushes, hides immediately,
-and exits when the backup finishes (2.5s hard cap), so the window never waits on
-the network; a failure keeps local notes and retries on the next hide/quit, and
-the Settings "Back up now" button can sync on demand. Notes written on another
-device arrive on the next hide/open cycle.
+Syncing is event-driven and deliberately sparse: opening Jot restores the
+saved session and then syncs once, so notes written on another device arrive
+as soon as the pad appears. Typing only autosaves locally. The cloud is also
+contacted when Jot is hidden (Super+W) and when it quits, so a backup can never
+race the last word of a sentence. Hiding flushes local notes and hides the
+window immediately, then syncs in the background while hidden. Quitting
+flushes, hides immediately, and exits when the backup finishes (2.5s hard cap),
+so the window never waits on the network; a failure keeps local notes and
+retries on the next hide/quit, and the Settings "Back up now" button can sync
+on demand.
 
 Sync uses an append-only three-way merge. Each device keeps a 0600 base file
 with the last synced content/version. On sync: no base means all local text is

@@ -6,7 +6,7 @@
 bool installJotPlacementRule(const QString &hyprctl, QString *error) {
     const QString lua = QStringLiteral(
         "hl.window_rule({ name='jot-placement', match={class='^jot$'}, "
-        "float=true, move='(monitor_w-window_w-24) 24' })");
+        "float=true, move='(monitor_w-window_w-12) 29' })");
 
     QProcess process;
     process.start(hyprctl, {QStringLiteral("eval"), lua});

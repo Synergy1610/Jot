@@ -792,7 +792,7 @@ void NativeTests::startupRuleInstallsAndReportsFailure() {
     QVERIFY(calls.contains("jot-placement"));
     QVERIFY(calls.contains("match={class='^jot$'}"));
     QVERIFY(calls.contains("float=true"));
-    QVERIFY(calls.contains("(monitor_w-window_w-24) 24"));
+    QVERIFY(calls.contains("(monitor_w-window_w-12) 29"));
 
     qputenv("JOT_TEST_HYPR_RULE_FAIL", "1");
     QVERIFY(!installJotPlacementRule(helperPath, &error));
@@ -1136,8 +1136,8 @@ void NativeTests::placementTargetsOnlyPrototypeAndCancelsWhenHidden() {
     QVERIFY(calls.contains("window.move"));
     const QRect screen = window.screen()->geometry();
     const QByteArray expectedPosition = "x="
-        + QByteArray::number(screen.x() + qMax(0, screen.width() - 486 - 24))
-        + ",y=" + QByteArray::number(screen.y() + 24);
+        + QByteArray::number(screen.x() + qMax(0, screen.width() - 486 - 12))
+        + ",y=" + QByteArray::number(screen.y() + 29);
     QVERIFY(calls.contains(expectedPosition));
     QVERIFY(!calls.contains("window.float"));
     QVERIFY(!calls.contains("window.resize"));
@@ -1177,8 +1177,8 @@ void NativeTests::placementTargetsOnlyPrototypeAndCancelsWhenHidden() {
     }
 
     // If a startup rule already placed the window, no move is dispatched.
-    const QByteArray atValue = QByteArray::number(screen.x() + qMax(0, screen.width() - 486 - 24))
-        + "," + QByteArray::number(screen.y() + 24);
+    const QByteArray atValue = QByteArray::number(screen.x() + qMax(0, screen.width() - 486 - 12))
+        + "," + QByteArray::number(screen.y() + 29);
     qputenv("JOT_TEST_HYPR_AT", atValue);
     QVERIFY(QFile::remove(logPath));
     window.hide();

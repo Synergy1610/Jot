@@ -244,6 +244,7 @@ int main(int argc, char **argv) {
     }
 #endif
     backend.setStartHidden(parser.isSet("hidden"));
+    if (!backend.startHidden()) backend.noteWindowShown();
     QQmlApplicationEngine engine;
     engine.rootContext()->setContextProperty("backend", &backend);
     engine.load(QUrl(QStringLiteral("qrc:/Main.qml")));
@@ -258,6 +259,12 @@ int main(int argc, char **argv) {
     }
     QWindow *window = qobject_cast<QWindow *>(engine.rootObjects().first());
     if (!window) return 1;
+    // First time the pad is opened, sync once so it pulls the cloud copy
+    // instead of waiting for the next hide/quit.
+    QObject::connect(window, &QWindow::visibleChanged, &backend, [&backend](bool visible) {
+        if (visible) backend.noteWindowShown();
+    });
+    if (window->isVisible()) backend.noteWindowShown();
     QObject::connect(&backend, &Backend::readyToQuit, &app,
                      [] { QCoreApplication::quit(); }, Qt::QueuedConnection);
     Placement placement(window, hyprland, QStringLiteral("hyprctl"), appName());

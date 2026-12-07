@@ -62,7 +62,7 @@ public:
     QString cloudStatus() const { return m_cloudStatus; }
     QString cloudTooltip() const {
         if (!m_cloudSignedIn) return tr("Cloud backup is off — sign in to enable");
-        return tr("Cloud backup is on — syncs when you minimise or close Jot");
+        return tr("Cloud backup is on — syncs when you open, minimise, or close Jot");
     }
     bool localError() const { return m_loaded && m_content != m_saved && !m_timer.isActive(); }
     QString localTooltip() const {
@@ -93,6 +93,7 @@ public:
     Q_INVOKABLE void cloudPull();
     Q_INVOKABLE void syncAfterHide();
     Q_INVOKABLE void quitAfterSync();
+    Q_INVOKABLE void noteWindowShown();
     bool backupTo(const QString &path);
     bool migrateLegacy();
 
@@ -120,6 +121,7 @@ private:
     void requestCloudSync();
     void maybeFinishQuit();
     void startCloudSync();
+    void maybeStartInitialSync();
     void onCloudFinished(const CloudResult &result);
     static QString takeError(char *error);
     JotCorePad *m_pad = nullptr;
@@ -145,6 +147,8 @@ private:
     QString m_cloudRequestContent;
     QElapsedTimer m_cloudSavingElapsed;
     bool m_cloudSyncPending = false;
+    bool m_windowShown = false;
+    bool m_initialSyncDone = false;
     bool m_quitPending = false;
     bool m_quitReadyEmitted = false;
     QPointer<QTextDocument> m_document;

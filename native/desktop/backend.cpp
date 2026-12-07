@@ -287,6 +287,7 @@ void Backend::onCloudFinished(const CloudResult &result) {
             ? (result.signedIn ? result.message : tr("Cloud backup is off"))
             : result.message;
         m_cloudSaved = false;
+        maybeStartInitialSync();
         break;
     case CloudResult::SignIn:
     case CloudResult::SignUp:
@@ -355,6 +356,7 @@ void Backend::onCloudFinished(const CloudResult &result) {
     endCloudSaving();
     emit cloudTaskFinished();
     maybeFinishQuit();
+    maybeStartInitialSync();
 }
 
 void Backend::cloudSignIn(const QString &email, const QString &password) {
@@ -380,6 +382,27 @@ void Backend::cloudSignOut() {
 void Backend::cloudSyncNow() {
     if (!flush()) return;
     requestCloudSync();
+}
+
+// Pull the cloud copy the first time the pad is opened, rather than waiting
+// for the next hide/quit. Waits for both the local pad and the cloud session
+// so it can fire from whichever finishes last.
+void Backend::noteWindowShown() {
+    m_windowShown = true;
+    maybeStartInitialSync();
+}
+
+void Backend::maybeStartInitialSync() {
+    if (m_initialSyncDone || !m_windowShown) return;
+    if (!ready() || !m_cloudSignedIn) return;
+    m_initialSyncDone = true;
+    if (m_cloudTaskActive || m_cloudSaving) {
+        // endCloudSaving() holds the spinner for a moment; ride the existing
+        // pending path so the sync starts as soon as that clears.
+        m_cloudSyncPending = true;
+        return;
+    }
+    cloudSyncNow();
 }
 
 void Backend::cloudPull() {

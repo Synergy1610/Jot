@@ -184,7 +184,7 @@ void Placement::finished(int exitCode, QProcess::ExitStatus status) {
     // content size. Do not resize a fixed-size Wayland surface.
     // Omarchy's top bar reserves 26 logical px. Sit just under it (2px of
     // air), but hug the right edge more closely.
-    const int topGap = 28;
+    const int topGap = 29;
     const int rightGap = 12;
     const int x = area.x() + qMax(0, area.width() - compositorSize.width() - rightGap);
     const int y = area.y() + topGap;
