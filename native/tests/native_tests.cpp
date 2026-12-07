@@ -49,7 +49,22 @@ private slots:
     void cloudQuitSyncsBeforeQuitting();
     void quitWithoutCloudEmitsImmediately();
     void placementTargetsOnlyPrototypeAndCancelsWhenHidden();
+    void showPreparesPlacementBeforeMapping();
     void fixedWindowHintsProtectFullscreenOnMap();
+};
+
+// Records what the window looked like when prepareShow() was emitted.
+class PrepareShowRecorder : public QObject {
+    Q_OBJECT
+public:
+    QWindow *window = nullptr;
+    int prepared = 0;
+    bool visibleAtPrepare = true;
+public slots:
+    void record() {
+        ++prepared;
+        visibleAtPrepare = window && window->isVisible();
+    }
 };
 
 static bool createDatabase(const QString &path) {
@@ -1217,6 +1232,34 @@ void NativeTests::placementTargetsOnlyPrototypeAndCancelsWhenHidden() {
     qunsetenv("JOT_TEST_HYPR_LOG");
     qunsetenv("JOT_TEST_HYPR_PID");
     qunsetenv("JOT_TEST_HYPR_MODE");
+}
+
+void NativeTests::showPreparesPlacementBeforeMapping() {
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString path = dir.filePath("pad.db");
+    QVERIFY(createDatabase(path));
+    Backend backend(path);
+    backend.setStartHidden(true);
+    QQmlApplicationEngine engine;
+    engine.rootContext()->setContextProperty("backend", &backend);
+    engine.load(QUrl("qrc:/Main.qml"));
+    QVERIFY(!engine.rootObjects().isEmpty());
+    auto *window = qobject_cast<QQuickWindow *>(engine.rootObjects().first());
+    QVERIFY(window);
+    QVERIFY(!window->isVisible());
+
+    PrepareShowRecorder recorder;
+    recorder.window = window;
+    QObject::connect(window, SIGNAL(prepareShow()), &recorder, SLOT(record()));
+
+    QVariant result;
+    QVERIFY(QMetaObject::invokeMethod(window, "handleCommand", Q_RETURN_ARG(QVariant, result),
+                                      Q_ARG(QVariant, QVariant("show"))));
+    QVERIFY(result.toString().startsWith("ok"));
+    QCOMPARE(recorder.prepared, 1);
+    QVERIFY(!recorder.visibleAtPrepare);
+    QVERIFY(window->isVisible());
 }
 
 void NativeTests::fixedWindowHintsProtectFullscreenOnMap() {

@@ -13,6 +13,7 @@
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
 #include <QStandardPaths>
+#include <QThread>
 #include <QWindow>
 #include <cstdio>
 #ifdef Q_OS_UNIX
@@ -238,7 +239,13 @@ int main(int argc, char **argv) {
     // from the centre to the top-right.
     if (hyprland) {
         QString ruleError;
-        if (!installJotPlacementRule(QStringLiteral("hyprctl"), &ruleError))
+        bool installed = false;
+        // At login Hyprland may not accept the rule on the first try.
+        for (int attempt = 0; attempt < 3 && !installed; ++attempt) {
+            installed = installJotPlacementRule(QStringLiteral("hyprctl"), &ruleError);
+            if (!installed && attempt < 2) QThread::msleep(100);
+        }
+        if (!installed)
             std::fprintf(stderr, "jot: %s; using runtime placement\n",
                          qPrintable(ruleError));
     }
@@ -268,6 +275,11 @@ int main(int argc, char **argv) {
     QObject::connect(&backend, &Backend::readyToQuit, &app,
                      [] { QCoreApplication::quit(); }, Qt::QueuedConnection);
     Placement placement(window, hyprland, QStringLiteral("hyprctl"), appName());
+    // Re-install the rule synchronously before the surface maps. A config
+    // reload drops runtime rules; doing this pre-map keeps the first frame in
+    // place so the runtime fallback has no corrective move to make.
+    QObject::connect(window, SIGNAL(prepareShow()), &placement, SLOT(ensureRule()),
+                     Qt::DirectConnection);
     QObject::connect(window, SIGNAL(summoned()), &placement, SLOT(summon()));
     if (window->isVisible()) placement.summon();
     Tray tray(engine.rootObjects().first(), &backend);

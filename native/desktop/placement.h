@@ -6,7 +6,9 @@
 
 class QWindow;
 
-// Addresses only this process's prototype window; never installs compositor rules.
+// Addresses only this process's prototype window. Runtime placement is a
+// fallback; the production build also re-installs the Hyprland rule before each
+// map so a dropped rule cannot reintroduce the centre-to-corner jump.
 class Placement : public QObject {
     Q_OBJECT
 public:
@@ -16,6 +18,9 @@ public:
                        QObject *parent = nullptr);
 public slots:
     void summon();
+    // Re-install the compositor rule. Hyprland drops runtime rules on config
+    // reload, so this runs synchronously before a window maps.
+    void ensureRule();
 
 private:
     void startLookup();

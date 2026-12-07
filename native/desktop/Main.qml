@@ -20,6 +20,9 @@ ApplicationWindow {
     Material.accent: "#b59790"
 
     property string headerDate: backend.displayDate()
+    // Emitted before show() so the compositor rule is installed before the
+    // surface maps. A Hyprland config reload drops runtime rules.
+    signal prepareShow()
     signal summoned()
 
     property Component spinnerComponent: Component {
@@ -98,6 +101,7 @@ ApplicationWindow {
         if (command === "toggle")
             command = visible ? "hide" : "show"
         if (command === "show") {
+            prepareShow()
             show()
             backend.noteWindowShown()
             raise()

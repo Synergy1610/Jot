@@ -1,4 +1,5 @@
 #include "placement.h"
+#include "hyprland_rule.h"
 
 #include <QCoreApplication>
 #include <QJsonArray>
@@ -72,6 +73,13 @@ Placement::Placement(QWindow *window, bool enabled, const QString &hyprctl,
         if (visible) summon();
         else cancel();
     });
+}
+
+void Placement::ensureRule() {
+    if (!m_enabled) return;
+    QString error;
+    if (!installJotPlacementRule(m_hyprctl, &error))
+        std::fprintf(stderr, "jot: %s; using runtime placement\n", qPrintable(error));
 }
 
 void Placement::summon() {
