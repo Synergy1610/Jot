@@ -26,10 +26,11 @@ the Account, Hotkey (Linux / Hyprland), Clear pad and About sections and the
 1.5s Copy feedback.
 
 The header has a 1px divider, 16px side padding, a smaller gear icon, and
-status badges with room to spare: the cloud badge (21px) comes first, then the
-device badge (40px), with the group at about the 85% mark of the header. The
-gap between the cloud and device icons is 8px and the gap between the device
-icon and its spinner/tick is 5px; the cloud badge itself is a static icon. The gear is a
+status badges with room to spare: the cloud badge (38px) comes first, then the
+device badge (40px), with the group at about the 84% mark of the header. The
+gap between the cloud and device icons is 25px (the cloud marker sits inside
+that space) and the gap between the device icon and its spinner/tick is 5px;
+the cloud badge itself is a static icon with a small state marker. The gear is a
 circular 17px icon in the same `#b59790` accent as the date, at full opacity;
 it sits inside an Item wrapper so the Button cannot stretch it. Hovering either
 badge shows a fully opaque black tooltip in the same monospace 13px font
@@ -38,9 +39,10 @@ top and 16px side padding below the header divider, scrolls to keep the caret
 line fully visible (8px bottom margin), and never leaves half a line cut off at
 the bottom. Enter finishes the current line with its inline date tag. The
 bottom status text is gone: the spinner appears while saving and the tick when
-saved. The cloud icon is grey while signed out and accent-coloured while signed
-in, with no spinner or tick. Save failures tint the device icon
-`#c38b7b` and show "Local save failed" in the tooltip.
+saved. The cloud icon is grey with a `×` while signed out or unsynced, grey with
+a spinner while a cloud task runs, muted red `#c38b7b` with `!` after a sync
+error, and beige `#b59790` with a tick once synced. Save failures tint the
+device icon `#c38b7b` and show "Local save failed" in the tooltip.
 
 ## Data compatibility
 
@@ -150,10 +152,11 @@ saves continue to work while signed out and are backed up automatically when
 signed in. The settings Account section puts labels beside the email/password
 fields, uses a `?` button to open a full-window help page, and shows only Sign
 out while signed in (Sign in/Sign up are hidden). It also exposes back up now
-and download. The cloud icon is grey while signed out and uses the accent
-colour while signed in; it never spins and has no tick, so typing never shows
-cloud activity. The help page has a back button, and the device icon stays in
-the accent colour while saving — the spinner alone shows local activity.
+and download. The cloud icon reflects sync state: grey with a `×` when signed
+out or unsynced, grey with a spinner while syncing, muted red with `!` after a
+failed sync, and beige with a tick when the notes match the cloud. The help page
+has a back button, and the device icon stays in the accent colour while saving —
+the spinner alone shows local activity.
 
 Cloud work runs on a dedicated worker thread with a 10s network timeout.
 Syncing is event-driven and deliberately sparse: opening Jot restores the

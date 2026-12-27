@@ -671,27 +671,39 @@ void NativeTests::savingBadgeStates() {
     auto *cloudIconItem = window->findChild<QQuickItem *>("cloudIcon");
     auto *iconsItem = window->findChild<QQuickItem *>("statusIcons");
     auto *localTickItem = window->findChild<QQuickItem *>("localTick");
+    auto *cloudCrossItem = window->findChild<QQuickItem *>("cloudCross");
+    auto *cloudErrorItem = window->findChild<QQuickItem *>("cloudErrorMark");
+    auto *cloudTickItem = window->findChild<QQuickItem *>("cloudTick");
+    auto *cloudSpinnerItem = window->findChild<QObject *>("cloudSpinner");
     auto *editor = window->findChild<QQuickItem *>("padEditor");
     auto *gear = window->findChild<QQuickItem *>("gearIcon");
     QVERIFY(editor && gear && localBadge && cloudBadgeItem && monitor && cloudIconItem
-            && localTickItem && iconsItem);
+            && localTickItem && iconsItem && cloudCrossItem && cloudErrorItem
+            && cloudTickItem && cloudSpinnerItem);
     QCOMPARE(gear->width(), 17);
     QCOMPARE(gear->height(), 17);
     QCOMPARE(localBadge->width(), 40);
-    QCOMPARE(cloudBadgeItem->width(), 21);
+    QCOMPARE(cloudBadgeItem->width(), 38);
     QCOMPARE(cloudBadgeItem->x(), 0);
     QCOMPARE(localBadge->x(), cloudBadgeItem->x() + cloudBadgeItem->width());
+    QCOMPARE(cloudCrossItem->x(), cloudIconItem->x() + cloudIconItem->width() + 5);
+    QCOMPARE(cloudErrorItem->x(), cloudCrossItem->x());
+    QCOMPARE(cloudTickItem->x(), cloudCrossItem->x());
     const qreal cloudIconRight = cloudIconItem->mapToItem(iconsItem, QPointF(0, 0)).x()
         + cloudIconItem->width();
     const qreal monitorLeft = monitor->mapToItem(iconsItem, QPointF(0, 0)).x();
-    QCOMPARE(monitorLeft - cloudIconRight, 8);
+    QCOMPARE(monitorLeft - cloudIconRight, 25);
     QCOMPARE(localTickItem->x(), monitor->x() + monitor->width() + 5);
     const QPointF groupCenter = iconsItem->mapToItem(
         window->contentItem(), QPointF(iconsItem->width() / 2, iconsItem->height() / 2));
-    QVERIFY(groupCenter.x() > window->width() * 0.83);
+    QVERIFY(groupCenter.x() > window->width() * 0.82);
     QVERIFY(groupCenter.x() < window->width() * 0.87);
-    QVERIFY(!window->findChild<QObject *>("cloudSpinner"));
-    QVERIFY(!window->findChild<QObject *>("cloudTick"));
+    // Signed out: grey cloud with a cross, no spinner or tick.
+    QVERIFY(cloudCrossItem->property("visible").toBool());
+    QVERIFY(!cloudErrorItem->property("visible").toBool());
+    QVERIFY(!cloudTickItem->property("visible").toBool());
+    QVERIFY(!cloudSpinnerItem->property("visible").toBool());
+    QCOMPARE(backend.cloudTooltip(), QString("Cloud backup is off — sign in to enable"));
 
     QVERIFY(backend.locallySaved());
     QVERIFY(!backend.saving());

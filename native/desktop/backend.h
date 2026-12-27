@@ -32,6 +32,7 @@ class Backend : public QObject {
     Q_PROPERTY(bool cloudSaving READ cloudSaving NOTIFY cloudChanged)
     Q_PROPERTY(bool cloudSaved READ cloudSaved NOTIFY cloudChanged)
     Q_PROPERTY(bool cloudSignedIn READ cloudSignedIn NOTIFY cloudChanged)
+    Q_PROPERTY(bool cloudError READ cloudError NOTIFY cloudChanged)
     Q_PROPERTY(QString cloudAccount READ cloudAccount NOTIFY cloudChanged)
     Q_PROPERTY(QString cloudStatus READ cloudStatus NOTIFY cloudChanged)
     Q_PROPERTY(QString cloudTooltip READ cloudTooltip NOTIFY cloudChanged)
@@ -57,12 +58,16 @@ public:
     bool cloudSaving() const { return m_cloudSaving; }
     bool cloudSaved() const { return m_cloudSaved; }
     bool cloudSignedIn() const { return m_cloudSignedIn; }
+    bool cloudError() const { return m_cloudError; }
     Q_INVOKABLE bool isCloudSignedIn() const { return m_cloudSignedIn; }
     QString cloudAccount() const { return m_cloudAccount; }
     QString cloudStatus() const { return m_cloudStatus; }
     QString cloudTooltip() const {
         if (!m_cloudSignedIn) return tr("Cloud backup is off — sign in to enable");
-        return tr("Cloud backup is on — syncs when you open, minimise, or close Jot");
+        if (m_cloudSaving) return tr("Syncing…");
+        if (m_cloudError) return tr("Sync Error, Open settings");
+        if (!m_cloudSaved) return tr("Not synced — changes aren't backed up yet");
+        return tr("Cloud backup is on — all changes backed up");
     }
     bool localError() const { return m_loaded && m_content != m_saved && !m_timer.isActive(); }
     QString localTooltip() const {
@@ -137,6 +142,7 @@ private:
     bool m_cloudSaving = false;
     bool m_cloudTaskActive = false;
     bool m_cloudSaved = false;
+    bool m_cloudError = false;
     bool m_cloudSignedIn = false;
     qlonglong m_cloudVersion = 0;
     QString m_cloudAccount;

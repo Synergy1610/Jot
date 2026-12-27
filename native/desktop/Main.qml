@@ -173,7 +173,7 @@ ApplicationWindow {
                 Item {
                     id: statusIcons
                     objectName: "statusIcons"
-                    Layout.preferredWidth: 61
+                    Layout.preferredWidth: 78
                     Layout.preferredHeight: 30
                     Layout.alignment: Qt.AlignVCenter
 
@@ -278,7 +278,7 @@ ApplicationWindow {
                         objectName: "cloudBadge"
                         anchors.left: parent.left
                         anchors.verticalCenter: parent.verticalCenter
-                        width: 21
+                        width: 38
                         height: 30
                         padding: 0
                         hoverEnabled: true
@@ -300,7 +300,12 @@ ApplicationWindow {
                                 onPaint: {
                                     const ctx = getContext("2d")
                                     ctx.reset()
-                                    ctx.strokeStyle = backend.cloudSignedIn ? "#b59790" : "#584e51"
+                                    // Grey while signed out, syncing or unsynced;
+                                    // muted red on a sync error; beige when synced.
+                                    ctx.strokeStyle = (!backend.cloudSignedIn || backend.cloudSaving)
+                                        ? "#584e51"
+                                        : (backend.cloudError ? "#c38b7b"
+                                        : (backend.cloudSaved ? "#b59790" : "#584e51"))
                                     ctx.lineWidth = 1.2
                                     ctx.beginPath()
                                     ctx.moveTo(4, 12)
@@ -314,6 +319,53 @@ ApplicationWindow {
                                     target: backend
                                     function onCloudChanged() { cloudIcon.requestPaint() }
                                 }
+                            }
+                            Loader {
+                                id: cloudSpinner
+                                objectName: "cloudSpinner"
+                                sourceComponent: window.spinnerComponent
+                                visible: backend.cloudSignedIn && backend.cloudSaving
+                                anchors.left: cloudIcon.right
+                                anchors.leftMargin: 5
+                                anchors.verticalCenter: parent.verticalCenter
+                            }
+                            Label {
+                                id: cloudCross
+                                objectName: "cloudCross"
+                                anchors.left: cloudIcon.right
+                                anchors.leftMargin: 5
+                                anchors.verticalCenter: parent.verticalCenter
+                                visible: !backend.cloudSignedIn
+                                    || (!backend.cloudSaving && !backend.cloudError && !backend.cloudSaved)
+                                text: "×"
+                                font.pixelSize: 13
+                                font.bold: true
+                                color: "#584e51"
+                            }
+                            Label {
+                                id: cloudErrorMark
+                                objectName: "cloudErrorMark"
+                                anchors.left: cloudIcon.right
+                                anchors.leftMargin: 5
+                                anchors.verticalCenter: parent.verticalCenter
+                                visible: backend.cloudSignedIn && !backend.cloudSaving && backend.cloudError
+                                text: "!"
+                                font.pixelSize: 12
+                                font.bold: true
+                                color: "#c38b7b"
+                            }
+                            Label {
+                                id: cloudTick
+                                objectName: "cloudTick"
+                                anchors.left: cloudIcon.right
+                                anchors.leftMargin: 5
+                                anchors.verticalCenter: parent.verticalCenter
+                                visible: backend.cloudSignedIn && !backend.cloudSaving
+                                    && !backend.cloudError && backend.cloudSaved
+                                text: "✓"
+                                font.pixelSize: 11
+                                font.bold: true
+                                color: "#b59790"
                             }
                         }
                     }

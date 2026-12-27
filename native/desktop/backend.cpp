@@ -156,6 +156,7 @@ bool Backend::migrateLegacy() {
 
 void Backend::finishCloud(bool ok, const QString &message) {
     m_cloudStatus = message;
+    m_cloudError = !ok;
     m_cloudSaved = ok && m_cloudSignedIn;
     emit cloudChanged();
 }
@@ -287,6 +288,7 @@ void Backend::onCloudFinished(const CloudResult &result) {
             ? (result.signedIn ? result.message : tr("Cloud backup is off"))
             : result.message;
         m_cloudSaved = false;
+        m_cloudError = !result.ok;
         maybeStartInitialSync();
         break;
     case CloudResult::SignIn:
@@ -294,6 +296,7 @@ void Backend::onCloudFinished(const CloudResult &result) {
         m_cloudAccount = result.account;
         m_cloudSignedIn = result.signedIn;
         m_cloudSaved = false;
+        m_cloudError = !result.ok;
         m_cloudStatus = result.message;
         break;
     case CloudResult::SignOut:
@@ -301,12 +304,14 @@ void Backend::onCloudFinished(const CloudResult &result) {
         m_cloudSignedIn = false;
         m_cloudVersion = 0;
         m_cloudSaved = false;
+        m_cloudError = false;
         m_cloudRequestContent.clear();
         m_cloudStatus = result.message;
         break;
     case CloudResult::Sync: {
         if (!result.ok) {
             m_cloudSaved = false;
+            m_cloudError = true;
             m_cloudStatus = result.message;
             break;
         }
@@ -316,28 +321,33 @@ void Backend::onCloudFinished(const CloudResult &result) {
             // the merged snapshot would delete that newer text, so leave the
             // editor alone and let the next sync carry it.
             m_cloudSaved = false;
+            m_cloudError = false;
             m_cloudStatus = tr("Cloud updated while you were typing — hide Jot to sync your latest text");
             break;
         }
         const bool applied = result.content == m_content || applyCloudContent(result.content);
         m_cloudSaved = applied;
+        m_cloudError = !applied;
         if (applied) m_cloudStatus = result.message;
         break;
     }
     case CloudResult::Pull: {
         if (!result.ok) {
             m_cloudSaved = false;
+            m_cloudError = true;
             m_cloudStatus = result.message;
             break;
         }
         if (m_content != m_cloudRequestContent) {
             m_cloudSaved = false;
+            m_cloudError = false;
             m_cloudStatus = tr("Notes changed while downloading — nothing was replaced");
             break;
         }
         const bool applied = applyCloudContent(result.content);
         m_cloudVersion = applied ? result.version : m_cloudVersion;
         m_cloudSaved = applied;
+        m_cloudError = !applied;
         if (applied) {
             // Download is an explicit "this device now matches the cloud"
             // action. Record it as the new base, otherwise the stale base
@@ -347,6 +357,7 @@ void Backend::onCloudFinished(const CloudResult &result) {
             if (jot_cloud_set_base(bytes.constData(), result.version, &error)) {
                 m_cloudStatus = result.message;
             } else {
+                m_cloudError = true;
                 m_cloudStatus = takeError(error);
             }
         }
