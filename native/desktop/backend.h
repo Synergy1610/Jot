@@ -66,7 +66,7 @@ public:
         if (!m_cloudSignedIn) return tr("Cloud backup is off — sign in to enable");
         if (m_cloudSaving) return tr("Syncing…");
         if (m_cloudError) return tr("Sync Error, Open settings");
-        if (!m_cloudSaved) return tr("Not synced — changes will sync when you minimise, close, or open Jot");
+        if (!m_cloudSaved) return tr("Not synced — sync on minimise, close, or open");
         return tr("Cloud backup is on — all changes backed up");
     }
     bool localError() const { return m_loaded && m_content != m_saved && !m_timer.isActive(); }
