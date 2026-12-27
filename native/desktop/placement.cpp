@@ -197,9 +197,9 @@ void Placement::finished(int exitCode, QProcess::ExitStatus status) {
     const int x = area.x() + qMax(0, area.width() - compositorSize.width() - rightGap);
     const int y = area.y() + topGap;
     // The only selector is the current process PID, never the installed Jot class.
-    // Focus follows the window itself; do not teleport the mouse pointer into
-    // the pad. A focus dispatch is enough, and leaving the pointer alone means
-    // opening Jot does not move the user's cursor.
+    // Leave the mouse pointer where it is. Hyprland's Lua focus dispatcher
+    // warps the cursor to the window centre, so rely on Qt's requestActivate()
+    // (focus_on_activate is enabled) and only raise the pad here.
     QString lua = QStringLiteral(
         "local w=hl.get_window('pid:%1'); "
         "if w and w.pid==%1 and w.class=='%2' and w.mapped "
