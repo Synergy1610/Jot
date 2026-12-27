@@ -197,11 +197,9 @@ void Placement::finished(int exitCode, QProcess::ExitStatus status) {
     const int x = area.x() + qMax(0, area.width() - compositorSize.width() - rightGap);
     const int y = area.y() + topGap;
     // The only selector is the current process PID, never the installed Jot class.
-    // Focus follows the pointer in the target desktop. Moving the cursor into
-    // the pad is what makes focus stick; a focus dispatch alone is overridden
-    // immediately by the pointer still resting on another window.
-    const int centerX = x + qMax(1, compositorSize.width() / 2);
-    const int centerY = y + qMax(1, compositorSize.height() / 2);
+    // Focus follows the window itself; do not teleport the mouse pointer into
+    // the pad. A focus dispatch is enough, and leaving the pointer alone means
+    // opening Jot does not move the user's cursor.
     QString lua = QStringLiteral(
         "local w=hl.get_window('pid:%1'); "
         "if w and w.pid==%1 and w.class=='%2' and w.mapped "
@@ -214,11 +212,11 @@ void Placement::finished(int exitCode, QProcess::ExitStatus status) {
             "hl.dispatch(hl.dsp.window.move({x=%1,y=%2,relative=false,window=w})); ")
             .arg(x).arg(y);
     }
+    // Raise the pad without moving the mouse pointer. Hyprland's Lua focus
+    // dispatcher warps the cursor to the window centre, so rely on Qt's
+    // requestActivate() (focus_on_activate is enabled) instead.
     lua += QStringLiteral(
-        "hl.dispatch(hl.dsp.window.alter_zorder({mode='top',window=w})); "
-        "hl.dispatch(hl.dsp.focus({window=w})); "
-        "hl.dispatch(hl.dsp.cursor.move({x=%1,y=%2})) end")
-        .arg(centerX).arg(centerY);
+        "hl.dispatch(hl.dsp.window.alter_zorder({mode='top',window=w})) end");
     m_focusLua = lua;
     m_evaluating = true;
     m_process.start(m_hyprctl, {QStringLiteral("eval"), lua});

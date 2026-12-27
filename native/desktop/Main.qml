@@ -479,6 +479,7 @@ ApplicationWindow {
                 }
                 Component.onCompleted: {
                     backend.attachEditor(textDocument)
+                    cursorPosition = length
                     forceActiveFocus()
                     Qt.callLater(window.ensureCaretVisible)
                 }

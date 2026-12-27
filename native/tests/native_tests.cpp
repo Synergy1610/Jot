@@ -680,6 +680,7 @@ void NativeTests::savingBadgeStates() {
     QVERIFY(editor && gear && localBadge && cloudBadgeItem && monitor && cloudIconItem
             && localTickItem && iconsItem && cloudCrossItem && cloudErrorItem
             && cloudTickItem && cloudSpinnerItem);
+    QCOMPARE(editor->property("cursorPosition").toInt(), backend.content().size());
     QCOMPARE(gear->width(), 17);
     QCOMPARE(gear->height(), 17);
     QCOMPARE(localBadge->width(), 40);
@@ -1168,9 +1169,9 @@ void NativeTests::placementTargetsOnlyPrototypeAndCancelsWhenHidden() {
     QVERIFY(calls.contains(expectedPosition));
     QVERIFY(!calls.contains("window.float"));
     QVERIFY(!calls.contains("window.resize"));
-    QVERIFY(calls.contains("hl.dsp.focus"));
+    QVERIFY(!calls.contains("hl.dsp.focus"));
     QVERIFY(calls.contains("alter_zorder({mode='top',window=w})"));
-    QVERIFY(calls.contains("hl.dsp.cursor.move"));
+    QVERIFY(!calls.contains("hl.dsp.cursor.move"));
     QVERIFY(calls.contains("w.floating and w.fullscreen==0"));
     QVERIFY(!calls.contains("bring_to_top"));
     QVERIFY(!calls.contains("class:jot"));
@@ -1187,7 +1188,7 @@ void NativeTests::placementTargetsOnlyPrototypeAndCancelsWhenHidden() {
           "local function action(n,t) assert(t.window==w); return n end;"
           "hl={get_window=function() return w end,dispatch=function(a) table.insert(calls,a) end,"
           "dsp={focus=function(t) return action('focus',t) end,"
-          "cursor={move=function(t) assert(t.x and t.y); return 'cursor' end},window={"
+          "window={"
           "move=function(t) return action('move',t) end,"
           "alter_zorder=function(t) return action('top',t) end}}};";
     for (const QByteArray &change : {QByteArray(), QByteArray("w.floating=false;"),
@@ -1200,7 +1201,7 @@ void NativeTests::placementTargetsOnlyPrototypeAndCancelsWhenHidden() {
         QVERIFY(lua.waitForFinished(5000));
         QCOMPARE(lua.exitCode(), 0);
         QCOMPARE(lua.readAllStandardOutput().trimmed(), change.isEmpty()
-                     ? QByteArray("move,top,focus,cursor") : QByteArray());
+                     ? QByteArray("move,top") : QByteArray());
     }
 
     // If a startup rule already placed the window, no move is dispatched.
@@ -1213,7 +1214,7 @@ void NativeTests::placementTargetsOnlyPrototypeAndCancelsWhenHidden() {
     QTRY_VERIFY(contents().contains("eval "));
     const QByteArray atCalls = contents();
     QVERIFY(!atCalls.contains("window.move"));
-    QVERIFY(atCalls.contains("hl.dsp.focus"));
+    QVERIFY(!atCalls.contains("hl.dsp.focus"));
     qunsetenv("JOT_TEST_HYPR_AT");
     window.hide();
     QVERIFY(QFile::remove(logPath));
@@ -1260,6 +1261,8 @@ void NativeTests::showPreparesPlacementBeforeMapping() {
     auto *window = qobject_cast<QQuickWindow *>(engine.rootObjects().first());
     QVERIFY(window);
     QVERIFY(!window->isVisible());
+    auto *editor = window->findChild<QQuickItem *>("padEditor");
+    QVERIFY(editor);
 
     PrepareShowRecorder recorder;
     recorder.window = window;
@@ -1272,6 +1275,7 @@ void NativeTests::showPreparesPlacementBeforeMapping() {
     QCOMPARE(recorder.prepared, 1);
     QVERIFY(!recorder.visibleAtPrepare);
     QVERIFY(window->isVisible());
+    QCOMPARE(editor->property("cursorPosition").toInt(), backend.content().size());
 }
 
 void NativeTests::fixedWindowHintsProtectFullscreenOnMap() {
