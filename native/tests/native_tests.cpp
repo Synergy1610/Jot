@@ -394,7 +394,9 @@ void NativeTests::settingsClearAndUndo() {
         auto *title = root->findChild<QQuickItem *>("settingsTitle");
         auto *body = root->findChild<QQuickItem *>("settingsBody");
         auto *copySnippet = root->findChild<QQuickItem *>("copySnippetButton");
-        QVERIFY(title && body && copySnippet);
+        auto *version = root->findChild<QQuickItem *>("settingsVersion");
+        QVERIFY(title && body && copySnippet && version);
+        QCOMPARE(version->property("text").toString(), QString("version 3.0.0"));
         const QFont titleFont = qvariant_cast<QFont>(title->property("font"));
         const QFont bodyFont = qvariant_cast<QFont>(body->property("font"));
         QCOMPARE(titleFont.family(), QString("monospace"));

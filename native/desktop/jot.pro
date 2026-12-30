@@ -3,7 +3,7 @@ CONFIG += c++17
 CONFIG -= app_bundle
 TEMPLATE = app
 TARGET = jot
-DEFINES += JOT_PRODUCTION
+DEFINES += JOT_PRODUCTION JOT_VERSION=\\\"3.0.0\\\"
 
 SOURCES += main.cpp backend.cpp cloud_worker.cpp hotkey.cpp hyprland_rule.cpp instance.cpp placement.cpp tray.cpp
 HEADERS += backend.h cloud_worker.h hotkey.h hyprland_rule.h instance.h placement.h tray.h ../core/jot_core.h

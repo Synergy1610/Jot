@@ -3,12 +3,12 @@
 # This does not replace an existing ~/.local/bin/jot; see install-native.sh.
 
 pkgname=jot-native
-pkgver=0.1.0
+pkgver=3.0.0
 pkgrel=1
-pkgdesc="Low-memory native Jot scratchpad with a shared Rust core"
+pkgdesc="A summoned scratchpad"
 arch=('x86_64')
 license=('MIT')
-depends=('qt6-base' 'qt6-declarative' 'qt6-quickcontrols2' 'hicolor-icon-theme')
+depends=('qt6-base' 'qt6-declarative' 'qt6-quickcontrols2' 'hicolor-icon-theme' 'libsecret')
 makedepends=('cargo' 'rust' 'qt6-tools' 'make')
 options=('!lto')
 
@@ -34,6 +34,8 @@ package() {
         "$pkgdir/usr/share/applications/jot.desktop"
     install -Dm644 "$repo/native/packaging/jot-autostart.desktop" \
         "$pkgdir/etc/xdg/autostart/jot.desktop"
-    install -Dm644 "$repo/src-tauri/icons/128x128.png" \
+    install -Dm644 "$repo/native/packaging/jot.png" \
         "$pkgdir/usr/share/icons/hicolor/128x128/apps/jot.png"
+    install -Dm644 "$repo/native/packaging/jot.svg" \
+        "$pkgdir/usr/share/icons/hicolor/scalable/apps/jot.svg"
 }

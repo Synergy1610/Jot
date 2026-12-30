@@ -8,9 +8,8 @@ A shared Rust storage core with two desktop builds:
   default path as the installed app, `~/.config/dev.jot.app/pad.db`, migrates
   legacy logs on first startup, and enables Hyprland placement by default.
 
-The Linux switch has been performed with the guarded script: the installed
-`~/.local/bin/jot` is now the native build, while the Tauri binary and a
-verified SQLite backup are kept under `~/.local/share/jot-native-backups/`.
+The installed `~/.local/bin/jot` is the native build; a verified SQLite backup
+of the pre-switch notes is kept under `~/.local/share/jot-native-backups/`.
 The Super+W binding was not changed.
 
 ## Interface
@@ -96,17 +95,15 @@ python3 /home/soorya/Projects/jot/native/tests/run_cli_tests.py
 python3 /home/soorya/Projects/jot/native/tests/run_wayland_probe.py
 dbus-run-session --config-file=/home/soorya/Projects/jot/native/tests/private-dbus.conf \
   python3 /home/soorya/Projects/jot/native/tests/production_tests.py
-dbus-run-session --config-file=/home/soorya/Projects/jot/native/tests/private-dbus.conf \
-  python3 /home/soorya/Projects/jot/native/tests/memory_compare.py
 ```
 
 `production_tests.py` exercises the installable binary against a disposable
 `XDG_CONFIG_HOME`, verifies the safety backup and migrated content, runs the
 `jot` CLI commands, and checks that the real live notes are unchanged.
 
-`memory_compare.py` runs both builds hidden on the current Wayland session
-with a private runtime and bus. On this machine it measured 223.3 MiB PSS for
-Tauri (three processes) and 50.0 MiB PSS for native (one process), 77.6% less.
+For reference, an earlier comparison on this machine measured 223.3 MiB PSS
+for the retired Tauri build (three processes) and 50.0 MiB PSS for the native
+build (one process), 77.6% less.
 
 The production build installs a named Hyprland window rule at startup (with a
 short retry in case Hyprland is still starting) so the pad is floated and
@@ -135,12 +132,12 @@ Production enables placement by default; set
 smoke-tests the binary, verifies a backup of the live notes, preserves the old
 binary, and never edits the Hyprland hotkey configuration. It was first tested
 against a disposable fake `HOME`, then used for the real switch. Rollback is
-to copy the preserved Tauri binary back over `~/.local/bin/jot` and restore
+to copy the preserved previous binary back over `~/.local/bin/jot` and restore
 the saved database backup.
 
-## v2 cloud sync
+## Cloud sync
 
-Cloud sync is implemented on the `v2/cloud` branch. The Supabase migration in
+The Supabase migration in
 `supabase/migrations/20261125000000_create_pads.sql` creates a per-user `pads`
 table with RLS. Configure `~/.config/jot/supabase.env` (0600) with the project
 URL and publishable/anon key; never use the service-role key in the client.
@@ -189,5 +186,5 @@ removed on sign-out.
 
 ## Remaining work
 
-- Windows and Android builds are planned around the shared core but not built.
+- Android is a separate Kotlin/Compose app in `native/android/`. There is no Windows build.
 - macOS keychain integration is not implemented; Linux uses libsecret.

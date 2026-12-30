@@ -45,7 +45,7 @@ android {
         minSdk = 26
         targetSdk = 35
         versionCode = setting("JOT_VERSION_CODE").ifEmpty { "1" }.toInt()
-        versionName = setting("JOT_VERSION").ifEmpty { "0.1.0" }
+        versionName = setting("JOT_VERSION").ifEmpty { "3.0.0" }
 
         buildConfigField("String", "SUPABASE_URL", quoted(requiredSupabaseUrl()))
         buildConfigField("String", "SUPABASE_ANON_KEY", quoted(setting("SUPABASE_ANON_KEY")))

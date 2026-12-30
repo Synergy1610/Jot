@@ -81,10 +81,10 @@ int main(int argc, char **argv) {
     app.setQuitOnLastWindowClosed(false);
 
     QCommandLineParser parser;
-    parser.setApplicationDescription("Isolated Jot native prototype; not a replacement for Jot.");
+    parser.setApplicationDescription("A summoned scratchpad.");
     parser.addHelpOption();
     parser.addOption({{"d", "db"}, "Path to a disposable test database.", "path"});
-    parser.addOption({"hidden", "Start a new prototype instance hidden."});
+    parser.addOption({"hidden", "Start Jot hidden."});
     parser.addOption({"create", "Create a new disposable database and exit."});
     parser.addOption({"backup-to", "Write a new verified SQLite backup and exit.", "path"});
     parser.addPositionalArgument("command", "show, hide, toggle, or quit (default: show).", "[command]");

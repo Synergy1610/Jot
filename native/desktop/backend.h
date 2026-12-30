@@ -12,6 +12,10 @@
 #include "../core/jot_core.h"
 #include "hotkey.h"
 
+#ifndef JOT_VERSION
+#define JOT_VERSION "3.0.0"
+#endif
+
 class QQuickTextDocument;
 class QTextDocument;
 
@@ -39,6 +43,7 @@ class Backend : public QObject {
     Q_PROPERTY(bool localError READ localError NOTIFY statusChanged)
     Q_PROPERTY(QString localTooltip READ localTooltip NOTIFY statusChanged)
     Q_PROPERTY(QString appTitle READ appTitle CONSTANT)
+    Q_PROPERTY(QString appVersion READ appVersion CONSTANT)
 public:
     explicit Backend(const QString &databasePath, QObject *parent = nullptr);
     ~Backend() override;
@@ -82,6 +87,7 @@ public:
 #else
     QString appTitle() const { return QStringLiteral("Jot native prototype"); }
 #endif
+    QString appVersion() const { return QStringLiteral(JOT_VERSION); }
     void setTrayAvailable(bool available);
     Q_INVOKABLE void edit(const QString &text);
     Q_INVOKABLE bool flush();

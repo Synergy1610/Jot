@@ -1078,7 +1078,7 @@ ApplicationWindow {
                     Layout.fillWidth: true
                     spacing: 4
                     Text { text: qsTr("About"); font.family: "monospace"; font.pixelSize: 15; font.bold: true; color: "#87a9b0" }
-                    Text { text: qsTr("version 0.1.0"); color: "#FAFCFB"; font.family: "monospace"; font.pixelSize: 13; wrapMode: Text.WrapAnywhere }
+                    Text { objectName: "settingsVersion"; text: qsTr("version %1").arg(backend.appVersion); color: "#FAFCFB"; font.family: "monospace"; font.pixelSize: 13; wrapMode: Text.WrapAnywhere }
                     Text { text: backend.databasePath; color: "#FAFCFB"; font.family: "monospace"; font.pixelSize: 13; wrapMode: Text.WrapAnywhere }
                     Text { text: qsTr("Hotkey: Super + W"); color: "#FAFCFB"; font.family: "monospace"; font.pixelSize: 13 }
                 }

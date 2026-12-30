@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Switch the user-local Jot launcher from Tauri to the native build.
+# Install the native Jot build over the user-local Jot launcher.
 #
 # This script is deliberately explicit: it does nothing without --confirm,
-# keeps the old binary and a verified SQLite backup, and never edits the
-# Hyprland hotkey configuration. Run it only after acceptance tests pass.
+# keeps the previous binary and a verified SQLite backup, and never edits the
+# Hyprland hotkey configuration.
 set -euo pipefail
 
 usage() {
@@ -13,7 +13,7 @@ Usage: install-native.sh --binary /path/to/jot --confirm
   --binary PATH   Native production binary built from native/desktop/jot.pro
   --confirm       Required; without it nothing is changed.
 
-Rollback: copy ~/.local/bin/jot.tauri.bak back to ~/.local/bin/jot and
+Rollback: copy the saved previous binary back to ~/.local/bin/jot and
 restore the SQLite backup printed by this script.
 EOF
 }
@@ -44,7 +44,7 @@ OLD_BINARY="$BIN_DIR/jot"
 BACKUP_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/jot-native-backups"
 STAMP="$(date +%Y%m%d-%H%M%S)"
 BACKUP_DB="$BACKUP_DIR/pad-$STAMP.db"
-BACKUP_BIN="$BACKUP_DIR/jot-tauri-$STAMP"
+BACKUP_BIN="$BACKUP_DIR/jot-previous-$STAMP"
 
 if [ ! -f "$LIVE_DB" ]; then
     echo "Live database not found: $LIVE_DB" >&2
@@ -113,8 +113,10 @@ install -Dm644 "$(dirname "$0")/jot.desktop" \
     "${XDG_DATA_HOME:-$HOME/.local/share}/applications/jot.desktop"
 install -Dm644 "$(dirname "$0")/jot-autostart.desktop" \
     "${XDG_CONFIG_HOME:-$HOME/.config}/autostart/jot.desktop"
-install -Dm644 "$(cd "$(dirname "$0")/../.." && pwd)/src-tauri/icons/128x128.png" \
+install -Dm644 "$(dirname "$0")/jot.png" \
     "${XDG_DATA_HOME:-$HOME/.local/share}/icons/hicolor/128x128/apps/jot.png"
+install -Dm644 "$(dirname "$0")/jot.svg" \
+    "${XDG_DATA_HOME:-$HOME/.local/share}/icons/hicolor/scalable/apps/jot.svg"
 
 echo
 echo "Native Jot installed."
